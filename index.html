@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>عنان — دردشة وسوق وحالات</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    html, body { height: 100%; background: #fdf2f8; overflow: hidden; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fffafc;
+      box-shadow: 0 0 24px rgba(157, 23, 77, 0.08);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 10px;
+      background: linear-gradient(135deg, #831843, #be185d);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand { font-size: 16px; font-weight: bold; white-space: nowrap; padding-left: 2px; }
+    .topbar input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.28);
+      font-size: 14px;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      outline: none;
+    }
+    .topbar input::placeholder { color: #fce7f3; }
+    .status-btn {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: none;
+      background: #15803d;
+      color: #fff;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .status-btn.stealth { background: #4b5563; color: #f9fafb; }
+
+    /* التبويب الرئيسي: دردشة / سوق */
+    .main-tabs {
+      display: flex;
+      background: #9d174d;
+      padding: 4px 8px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .main-tab {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 7px;
+      font-size: 13px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.14);
+      color: #fce7f3;
+      cursor: pointer;
+    }
+    .main-tab.active {
+      background: #ffffff;
+      color: #831843;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .view-panel.active { display: flex; }
+
+    /* شريط المجموعات */
+    .rooms-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #831843;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .room-chip {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.16);
+      color: #fce7f3;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .room-chip.active { background: #ffffff; color: #831843; }
+    .room-add { background: #f59e0b; color: #fff; }
+
+    /* شريط الحالات */
+    .stories-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      background: #fce7f3;
+      border-bottom: 1px solid #f9a8d4;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 56px;
+      cursor: pointer;
+    }
+    .story-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid #be185d;
+      background: #ffffff;
+      color: #831843;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 17px;
+      overflow: hidden;
+    }
+    .story-avatar.add { border-style: dashed; background: #be185d; color: #fff; }
+    .story-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .story-name {
+      font-size: 10px;
+      color: #831843;
+      max-width: 58px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fdf2f8;
+    }
+
+    .msg {
+      max-width: 84%;
+      align-self: flex-end;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #fbcfe8;
+      box-shadow: 0 1px 2px rgba(131, 24, 67, 0.06);
+      word-wrap: break-word;
+    }
+    .msg.mine { align-self: flex-start; background: #be185d; color: #ffffff; border-color: #9d174d; }
+    .msg.urgent {
+      border: 2px solid #f59e0b !important;
+      background: #fffbeb !important;
+      color: #78350f !important;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
+    }
+    .msg.urgent .sender { color: #b45309 !important; }
+    .msg.urgent .time { color: #92400e !important; }
+
+    .urgent-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+    .msg .sender { font-size: 11px; font-weight: bold; color: #9d174d; margin-bottom: 4px; }
+    .msg.mine .sender { color: #fce7f3; }
+    .msg img { max-width: 100%; max-height: 240px; border-radius: 9px; margin-top: 6px; display: block; }
+    .msg audio { width: 220px; max-width: 100%; height: 36px; margin-top: 6px; }
+    .msg .time { font-size: 10px; color: #6b7280; margin-top: 4px; text-align: left; }
+    .msg.mine .time { color: #fbcfe8; }
+
+    .preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #fce7f3;
+      color: #831843;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .preview-bar button {
+      background: #9d174d;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 6px 0;
+      background: #ffffff;
+      border-top: 1px solid #f9a8d4;
+      flex-shrink: 0;
+    }
+    .tool-btn {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #fce7f3;
+      color: #831843;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .tool-btn.active { background: #f59e0b; color: #fff; }
+    .tool-btn.recording { background: #dc2626; color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.65} }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .composer input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid #f472b6;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      color: #111827;
+    }
+    .send-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      background: #be185d;
+      color: #ffffff;
+    }
+
+    /* قسم السوق */
+    .market-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #fce7f3;
+      border-bottom: 1px solid #f9a8d4;
+      flex-shrink: 0;
+    }
+    .market-header h2 { font-size: 15px; color: #831843; }
+    .market-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fdf2f8;
+    }
+    .ad-card {
+      background: #ffffff;
+      border: 1px solid #fbcfe8;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(131, 24, 67, 0.06);
+    }
+    .ad-card img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+      background: #fce7f3;
+    }
+    .ad-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .ad-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ad-title { font-size: 15px; font-weight: bold; color: #831843; }
+    .ad-price {
+      background: #be185d;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .ad-desc { font-size: 13px; color: #374151; line-height: 1.5; }
+    .ad-meta { font-size: 11px; color: #6b7280; }
+    .ad-actions { display: flex; gap: 6px; margin-top: 4px; }
+    .ad-btn {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .ad-btn.chat { background: #be185d; color: #fff; }
+    .ad-btn.fb { background: #1877f2; color: #fff; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fffafc;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #1f2937;
+    }
+    .modal-card h3 { color: #831843; font-size: 16px; }
+    .modal-card textarea, .modal-card input[type="text"], .modal-card select {
+      width: 100%;
+      border: 1px solid #f472b6;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .modal-card textarea { min-height: 75px; resize: vertical; }
+    .modal-row { display: flex; gap: 8px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn-primary { background: #be185d; color: #fff; border: none; border-radius: 9px; padding: 9px 14px; font-weight: bold; cursor: pointer; }
+    .btn-secondary { background: #fce7f3; color: #831843; border: none; border-radius: 9px; padding: 9px 14px; font-weight: bold; cursor: pointer; }
+
+    .viewer-img { max-width: 100%; max-height: 60dvh; border-radius: 12px; object-fit: contain; background: #111827; }
+    .viewer-text { background: #fce7f3; color: #831843; padding: 14px; border-radius: 12px; font-size: 16px; line-height: 1.6; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <span class="brand">عنان</span>
+      <input id="username" type="text" placeholder="اسمك..." />
+      <button id="stealthBtn" class="status-btn" type="button" title="تبديل إخفاء الظهور">متصل</button>
+    </div>
+
+    <div class="main-tabs">
+      <button id="tabChatBtn" class="main-tab active" type="button">💬 الدردشة</button>
+      <button id="tabMarketBtn" class="main-tab" type="button">🛒 السوق الإعلاني</button>
+    </div>
+
+    <!-- واجهة الدردشة -->
+    <div id="chatPanel" class="view-panel active">
+      <div id="roomsBar" class="rooms-bar">
+        <button class="room-chip active" data-room="general" type="button">عامة</button>
+        <button class="room-chip" data-room="workshop" type="button">الورشة</button>
+        <button class="room-chip" data-room="shipping" type="button">الشحن</button>
+        <button id="addRoomBtn" class="room-chip room-add" type="button">+ مجموعة</button>
+      </div>
+
+      <div id="storiesBar" class="stories-bar">
+        <div id="addStoryBtn" class="story-item">
+          <div class="story-avatar add">+</div>
+          <span class="story-name">حالتي</span>
+        </div>
+      </div>
+
+      <div id="messages" class="messages"></div>
+
+      <div id="previewBar" class="preview-bar">
+        <span id="previewName">جاهز للإرسال</span>
+        <button id="clearAttachBtn" type="button">إلغاء</button>
+      </div>
+
+      <div class="toolbar">
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <button id="camBtn" class="tool-btn" type="button">📸 كاميرا</button>
+        <button id="imgBtn" class="tool-btn" type="button">🖼️ معرض</button>
+        <button id="micBtn" class="tool-btn" type="button">🎙️ صوت</button>
+        <button id="urgentBtn" class="tool-btn" type="button">🚨 عاجل</button>
+      </div>
+
+      <form id="composer" class="composer">
+        <input id="msgInput" type="text" placeholder="اكتب رسالتك في عنان..." autocomplete="off" />
+        <button class="send-btn" type="submit">إرسال</button>
+      </form>
+    </div>
+
+    <!-- واجهة السوق الإعلاني -->
+    <div id="marketPanel" class="view-panel">
+      <div class="market-header">
+        <h2>🛒 سوق عنان للإعلانات</h2>
+        <button id="openAddAdBtn" class="btn-primary" type="button" style="padding:7px 12px;font-size:12px;">+ نشر إعلان</button>
+      </div>
+      <div id="marketList" class="market-list"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة إعلان للسوق -->
+  <div id="createAdModal" class="modal">
+    <div class="modal-card">
+      <h3>نشر إعلان في سوق عنان</h3>
+      <input id="adTitleInput" type="text" placeholder="عنوان الإعلان (مثلاً: مخرطة صناعية للبيع)" />
+      <div class="modal-row">
+        <input id="adPriceInput" type="text" placeholder="السعر (اختياري)" style="flex:1;" />
+        <select id="adCurrencyInput" style="width:125px;">
+          <option value="ريال يمني">ريال يمني</option>
+          <option value="دولار $">دولار $</option>
+          <option value="تواصل">للتواصل</option>
+        </select>
+      </div>
+      <textarea id="adDescInput" placeholder="تفاصيل ومواصفات الإعلان..."></textarea>
+      <input id="adImgInput" type="file" accept="image/*" />
+      <div class="modal-actions">
+        <button id="closeAdModal" class="btn-secondary" type="button">إلغاء</button>
+        <button id="publishAdBtn" class="btn-primary" type="button">نشر الإعلان</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إنشاء مجموعة -->
+  <div id="createRoomModal" class="modal">
+    <div class="modal-card">
+      <h3>إنشاء مجموعة جديدة</h3>
+      <input id="roomNameInput" type="text" placeholder="اسم المجموعة (مثلاً: فريق الصيانة)" />
+      <div class="modal-actions">
+        <button id="closeRoomModal" class="btn-secondary" type="button">إلغاء</button>
+        <button id="saveRoomBtn" class="btn-primary" type="button">إنشاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة حالة -->
+  <div id="createStoryModal" class="modal">
+    <div class="modal-card">
+      <h3>نشر حالة جديدة في عنان</h3>
+      <textarea id="storyTextInput" placeholder="اكتب نص الحالة (اختياري)..."></textarea>
+      <input id="storyImgInput" type="file" accept="image/*" />
+      <div class="modal-actions">
+        <button id="closeCreateStory" class="btn-secondary" type="button">إلغاء</button>
+        <button id="publishStoryBtn" class="btn-primary" type="button">نشر الحالة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض وتنزيل الحالة -->
+  <div id="viewStoryModal" class="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="viewerTitle">حالة</h3>
+        <span id="viewerTime" style="font-size:11px;color:#6b7280;"></span>
+      </div>
+      <img id="viewerImg" class="viewer-img" style="display:none;" alt="حالة" />
+      <div id="viewerText" class="viewer-text" style="display:none;"></div>
+      <div class="modal-actions">
+        <button id="downloadStoryBtn" class="btn-primary" type="button">⬇️ تنزيل الحالة</button>
+        <button id="closeViewStory" class="btn-secondary" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_DB = "https://workshop-chat-d1a40-default-rtdb.firebaseio.com";
+    const STORIES_URL = `${BASE_DB}/statuses.json`;
+    const MARKET_URL = `${BASE_DB}/market.json`;
+    const PRESENCE_URL = `${BASE_DB}/presence`;
+
+    const clientId = localStorage.getItem("anan_client_id") || ("c_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("anan_client_id", clientId);
+
+    const usernameEl = document.getElementById("username");
+    const stealthBtnEl = document.getElementById("stealthBtn");
+    const tabChatBtnEl = document.getElementById("tabChatBtn");
+    const tabMarketBtnEl = document.getElementById("tabMarketBtn");
+    const chatPanelEl = document.getElementById("chatPanel");
+    const marketPanelEl = document.getElementById("marketPanel");
+
+    const roomsBarEl = document.getElementById("roomsBar");
+    const addRoomBtnEl = document.getElementById("addRoomBtn");
+    const storiesBarEl = document.getElementById("storiesBar");
+    const addStoryBtnEl = document.getElementById("addStoryBtn");
+    const messagesEl = document.getElementById("messages");
+    const composerEl = document.getElementById("composer");
+    const msgInputEl = document.getElementById("msgInput");
+    const cameraInputEl = document.getElementById("cameraInput");
+    const fileInputEl = document.getElementById("fileInput");
+    const camBtnEl = document.getElementById("camBtn");
+    const imgBtnEl = document.getElementById("imgBtn");
+    const micBtnEl = document.getElementById("micBtn");
+    const urgentBtnEl = document.getElementById("urgentBtn");
+    const previewBarEl = document.getElementById("previewBar");
+    const previewNameEl = document.getElementById("previewName");
+    const clearAttachBtnEl = document.getElementById("clearAttachBtn");
+
+    const marketListEl = document.getElementById("marketList");
+    const openAddAdBtnEl = document.getElementById("openAddAdBtn");
+    const createAdModalEl = document.getElementById("createAdModal");
+    const adTitleInputEl = document.getElementById("adTitleInput");
+    const adPriceInputEl = document.getElementById("adPriceInput");
+    const adCurrencyInputEl = document.getElementById("adCurrencyInput");
+    const adDescInputEl = document.getElementById("adDescInput");
+    const adImgInputEl = document.getElementById("adImgInput");
+    const closeAdModalEl = document.getElementById("closeAdModal");
+    const publishAdBtnEl = document.getElementById("publishAdBtn");
+
+    const createRoomModalEl = document.getElementById("createRoomModal");
+    const roomNameInputEl = document.getElementById("roomNameInput");
+    const closeRoomModalEl = document.getElementById("closeRoomModal");
+    const saveRoomBtnEl = document.getElementById("saveRoomBtn");
+
+    const createStoryModalEl = document.getElementById("createStoryModal");
+    const storyTextInputEl = document.getElementById("storyTextInput");
+    const storyImgInputEl = document.getElementById("storyImgInput");
+    const closeCreateStoryEl = document.getElementById("closeCreateStory");
+    const publishStoryBtnEl = document.getElementById("publishStoryBtn");
+
+    const viewStoryModalEl = document.getElementById("viewStoryModal");
+    const viewerTitleEl = document.getElementById("viewerTitle");
+    const viewerTimeEl = document.getElementById("viewerTime");
+    const viewerImgEl = document.getElementById("viewerImg");
+    const viewerTextEl = document.getElementById("viewerText");
+    const downloadStoryBtnEl = document.getElementById("downloadStoryBtn");
+    const closeViewStoryEl = document.getElementById("closeViewStory");
+
+    usernameEl.value = localStorage.getItem("anan_username") || "م. ماجد";
+    usernameEl.addEventListener("input", () => {
+      localStorage.setItem("anan_username", usernameEl.value.trim() || "مستخدم");
+      syncPresence();
+    });
+
+    let currentRoom = localStorage.getItem("anan_room") || "general";
+    let customRooms = JSON.parse(localStorage.getItem("anan_custom_rooms") || "[]");
+    let isStealth = localStorage.getItem("anan_stealth") === "1";
+
+    let attachedImageBase64 = "";
+    let attachedAudioBase64 = "";
+    let storyImageBase64 = "";
+    let adImageBase64 = "";
+    let activeStory = null;
+    let isUrgentMode = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let seenIds = new Set();
+    let firstLoad = true;
+
+    function switchTab(tab) {
+      const isChat = tab === "chat";
+      tabChatBtnEl.classList.toggle("active", isChat);
+      tabMarketBtnEl.classList.toggle("active", !isChat);
+      chatPanelEl.classList.toggle("active", isChat);
+      marketPanelEl.classList.toggle("active", !isChat);
+      if (!isChat) fetchMarket();
+    }
+    tabChatBtnEl.addEventListener("click", () => switchTab("chat"));
+    tabMarketBtnEl.addEventListener("click", () => switchTab("market"));
+
+    function getRoomMessagesUrl() {
+      if (currentRoom === "general") return `${BASE_DB}/messages.json`;
+      return `${BASE_DB}/rooms/${encodeURIComponent(currentRoom)}/messages.json`;
+    }
+
+    function applyStealthUI() {
+      stealthBtnEl.classList.toggle("stealth", isStealth);
+      stealthBtnEl.textContent = isStealth ? "مخفي 👻" : "متصل";
+    }
+
+    async function syncPresence() {
+      try {
+        if (isStealth) {
+          await fetch(`${PRESENCE_URL}/${clientId}.json`, { method: "DELETE" });
+        } else {
+          await fetch(`${PRESENCE_URL}/${clientId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: usernameEl.value.trim() || "مستخدم",
+              room: currentRoom,
+              lastSeen: Date.now()
+            })
+          });
+        }
+      } catch (_) {}
+    }
+
+    stealthBtnEl.addEventListener("click", async () => {
+      isStealth = !isStealth;
+      localStorage.setItem("anan_stealth", isStealth ? "1" : "0");
+      applyStealthUI();
+      await syncPresence();
+    });
+
+    function compressImage(file, maxW = 640, quality = 0.65, cb) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* إدارة السوق الإعلاني */
+    openAddAdBtnEl.addEventListener("click", () => {
+      adTitleInputEl.value = "";
+      adPriceInputEl.value = "";
+      adDescInputEl.value = "";
+      adImgInputEl.value = "";
+      adImageBase64 = "";
+      createAdModalEl.classList.add("open");
+    });
+    closeAdModalEl.addEventListener("click", () => createAdModalEl.classList.remove("open"));
+    adImgInputEl.addEventListener("change", () => {
+      const f = adImgInputEl.files[0];
+      if (!f) return;
+      compressImage(f, 700, 0.68, (b64) => { adImageBase64 = b64; });
+    });
+
+    publishAdBtnEl.addEventListener("click", async () => {
+      const title = adTitleInputEl.value.trim();
+      const desc = adDescInputEl.value.trim();
+      const priceVal = adPriceInputEl.value.trim();
+      const currency = adCurrencyInputEl.value;
+      if (!title) return alert("اكتب عنوان الإعلان.");
+
+      const priceText = currency === "تواصل" || !priceVal ? "للتواصل" : `${priceVal} ${currency}`;
+      const payload = {
+        title,
+        desc,
+        price: priceText,
+        image: adImageBase64 || "",
+        seller: usernameEl.value.trim() || "مستخدم",
+        clientId,
+        createdAt: Date.now()
+      };
+
+      try {
+        const res = await fetch(MARKET_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        createAdModalEl.classList.remove("open");
+        await fetchMarket();
+      } catch (_) {
+        alert("تعذر نشر الإعلان، تحقق من الإنترنت.");
+      }
+    });
+
+    function renderMarket(data) {
+      marketListEl.innerHTML = "";
+      if (!data) {
+        marketListEl.innerHTML = '<div style="text-align:center;color:#9d174d;padding:24px;font-size:14px;">لا توجد إعلانات بعد. اضغط «+ نشر إعلان» لإضافة أول عرض!</div>';
+        return;
+      }
+
+      const list = Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      for (const ad of list) {
+        const card = document.createElement("div");
+        card.className = "ad-card";
+
+        if (ad.image) {
+          const img = document.createElement("img");
+          img.src = ad.image;
+          img.alt = ad.title || "إعلان";
+          card.appendChild(img);
+        }
+
+        const body = document.createElement("div");
+        body.className = "ad-body";
+
+        const top = document.createElement("div");
+        top.className = "ad-top";
+        const title = document.createElement("div");
+        title.className = "ad-title";
+        title.textContent = ad.title || "إعلان";
+        const price = document.createElement("div");
+        price.className = "ad-price";
+        price.textContent = ad.price || "للتواصل";
+        top.appendChild(title);
+        top.appendChild(price);
+        body.appendChild(top);
+
+        if (ad.desc) {
+          const desc = document.createElement("div");
+          desc.className = "ad-desc";
+          desc.textContent = ad.desc;
+          body.appendChild(desc);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "ad-meta";
+        const dt = ad.createdAt ? new Date(ad.createdAt).toLocaleDateString("ar") : "";
+        meta.textContent = `المعلن: ${ad.seller || "مستخدم"}${dt ? " • " + dt : ""}`;
+        body.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "ad-actions";
+
+        const chatBtn = document.createElement("button");
+        chatBtn.type = "button";
+        chatBtn.className = "ad-btn chat";
+        chatBtn.textContent = "💬 تواصل في الدردشة";
+        chatBtn.addEventListener("click", () => {
+          switchTab("chat");
+          msgInputEl.value = `بخصوص إعلان: ${ad.title} (${ad.seller || "المعلن"}) — هل ما زال متوفراً؟`;
+          msgInputEl.focus();
+        });
+
+        const fbBtn = document.createElement("button");
+        fbBtn.type = "button";
+        fbBtn.className = "ad-btn fb";
+        fbBtn.textContent = "📘 مشاركة فيسبوك";
+        fbBtn.addEventListener("click", () => {
+          const shareUrl = location.href.startsWith("http") ? location.href : "https://example.com";
+          const quote = `${ad.title} - ${ad.price}${ad.desc ? " | " + ad.desc : ""} (عبر سوق عنان)`;
+          const fbLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(quote)}`;
+          window.open(fbLink, "_blank", "noopener,noreferrer");
+        });
+
+        actions.appendChild(chatBtn);
+        actions.appendChild(fbBtn);
+        body.appendChild(actions);
+        card.appendChild(body);
+        marketListEl.appendChild(card);
+      }
+    }
+
+    async function fetchMarket() {
+      try {
+        const res = await fetch(MARKET_URL);
+        if (!res.ok) return;
+        renderMarket(await res.json());
+      } catch (_) {}
+    }
+
+    /* إدارة المجموعات */
+    function renderRooms() {
+      const defaults = [
+        { id: "general", label: "عامة" },
+        { id: "workshop", label: "الورشة" },
+        { id: "shipping", label: "الشحن" }
+      ];
+      const all = [...defaults, ...customRooms];
+      roomsBarEl.querySelectorAll(".room-chip:not(.room-add)").forEach((el) => el.remove());
+
+      for (const r of all) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "room-chip" + (r.id === currentRoom ? " active" : "");
+        btn.textContent = r.label;
+        btn.addEventListener("click", () => {
+          currentRoom = r.id;
+          localStorage.setItem("anan_room", currentRoom);
+          seenIds = new Set();
+          firstLoad = true;
+          renderRooms();
+          fetchMessages();
+          syncPresence();
+        });
+        roomsBarEl.insertBefore(btn, addRoomBtnEl);
+      }
+    }
+
+    addRoomBtnEl.addEventListener("click", () => {
+      roomNameInputEl.value = "";
+      createRoomModalEl.classList.add("open");
+    });
+    closeRoomModalEl.addEventListener("click", () => createRoomModalEl.classList.remove("open"));
+    saveRoomBtnEl.addEventListener("click", () => {
+      const label = roomNameInputEl.value.trim();
+      if (!label) return alert("اكتب اسم المجموعة.");
+      const id = "grp_" + label.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/gi, "_") + "_" + Date.now().toString().slice(-4);
+      customRooms.push({ id, label });
+      localStorage.setItem("anan_custom_rooms", JSON.stringify(customRooms));
+      currentRoom = id;
+      localStorage.setItem("anan_room", currentRoom);
+      createRoomModalEl.classList.remove("open");
+      seenIds = new Set();
+      firstLoad = true;
+      renderRooms();
+      fetchMessages();
+    });
+
+    function playNotifySound(isUrgent = false) {
+      if (isStealth && !isUrgent) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const beep = (freq, start, dur) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isUrgent ? "square" : "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = isUrgent ? 0.1 : 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + start);
+          osc.stop(ctx.currentTime + start + dur);
+        };
+        if (isUrgent) { beep(880, 0, 0.15); beep(1040, 0.2, 0.2); }
+        else { beep(740, 0, 0.14); }
+      } catch (_) {}
+    }
+
+    /* إدارة الحالات */
+    addStoryBtnEl.addEventListener("click", () => {
+      storyTextInputEl.value = "";
+      storyImgInputEl.value = "";
+      storyImageBase64 = "";
+      createStoryModalEl.classList.add("open");
+    });
+    closeCreateStoryEl.addEventListener("click", () => createStoryModalEl.classList.remove("open"));
+    storyImgInputEl.addEventListener("change", () => {
+      const f = storyImgInputEl.files[0];
+      if (!f) return;
+      compressImage(f, 720, 0.72, (b64) => { storyImageBase64 = b64; });
+    });
+    publishStoryBtnEl.addEventListener("click", async () => {
+      const text = storyTextInputEl.value.trim();
+      if (!text && !storyImageBase64) return alert("اكتب نصاً أو اختر صورة للحالة.");
+      const payload = {
+        sender: usernameEl.value.trim() || "مستخدم",
+        clientId,
+        text,
+        image: storyImageBase64 || "",
+        createdAt: Date.now()
+      };
+      try {
+        const res = await fetch(STORIES_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        createStoryModalEl.classList.remove("open");
+        await fetchStories();
+      } catch (_) {
+        alert("تعذر نشر الحالة، تحقق من الإنترنت.");
+      }
+    });
+
+    function renderStories(data) {
+      [...storiesBarEl.querySelectorAll(".story-item:not(#addStoryBtn)")].forEach((el) => el.remove());
+      if (!data) return;
+      const list = Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      for (const s of list) {
+        const item = document.createElement("div");
+        item.className = "story-item";
+        const av = document.createElement("div");
+        av.className = "story-avatar";
+        if (s.image) {
+          const img = document.createElement("img");
+          img.src = s.image;
+          av.appendChild(img);
+        } else {
+          av.textContent = (s.sender || "ع").slice(0, 1);
+        }
+        const name = document.createElement("span");
+        name.className = "story-name";
+        name.textContent = s.sender || "مستخدم";
+        item.appendChild(av);
+        item.appendChild(name);
+        item.addEventListener("click", () => openStoryViewer(s));
+        storiesBarEl.appendChild(item);
+      }
+    }
+
+    function openStoryViewer(s) {
+      activeStory = s;
+      viewerTitleEl.textContent = `حالة: ${s.sender || "مستخدم"}`;
+      viewerTimeEl.textContent = s.createdAt
+        ? new Date(s.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : "";
+      if (s.image) { viewerImgEl.src = s.image; viewerImgEl.style.display = "block"; }
+      else { viewerImgEl.style.display = "none"; }
+      if (s.text) { viewerTextEl.textContent = s.text; viewerTextEl.style.display = "block"; }
+      else { viewerTextEl.style.display = "none"; }
+      viewStoryModalEl.classList.add("open");
+    }
+    closeViewStoryEl.addEventListener("click", () => viewStoryModalEl.classList.remove("open"));
+    downloadStoryBtnEl.addEventListener("click", () => {
+      if (!activeStory) return;
+      const a = document.createElement("a");
+      if (activeStory.image) {
+        a.href = activeStory.image;
+        a.download = `anan-story-${activeStory.id || Date.now()}.jpg`;
+      } else {
+        const blob = new Blob([activeStory.text || ""], { type: "text/plain;charset=utf-8" });
+        a.href = URL.createObjectURL(blob);
+        a.download = `anan-story-${activeStory.id || Date.now()}.txt`;
+      }
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    async function fetchStories() {
+      try {
+        const res = await fetch(STORIES_URL);
+        if (!res.ok) return;
+        renderStories(await res.json());
+      } catch (_) {}
+    }
+
+    /* المرفقات والصوت والعاجل */
+    urgentBtnEl.addEventListener("click", () => {
+      isUrgentMode = !isUrgentMode;
+      urgentBtnEl.classList.toggle("active", isUrgentMode);
+    });
+    camBtnEl.addEventListener("click", () => {
+      cameraInputEl.setAttribute("accept", "image/*");
+      cameraInputEl.click();
+    });
+    imgBtnEl.addEventListener("click", () => fileInputEl.click());
+    clearAttachBtnEl.addEventListener("click", clearAttachment);
+
+    function handleImageFile(file) {
+      if (!file) return;
+      compressImage(file, 640, 0.65, (b64) => {
+        attachedImageBase64 = b64;
+        attachedAudioBase64 = "";
+        previewNameEl.textContent = "صورة جاهزة للإرسال";
+        previewBarEl.style.display = "flex";
+      });
+    }
+    cameraInputEl.addEventListener("change", () => handleImageFile(cameraInputEl.files[0]));
+    fileInputEl.addEventListener("change", () => handleImageFile(fileInputEl.files[0]));
+
+    micBtnEl.addEventListener("click", async () => {
+      if (!isRecording) {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("المتصفح لا يدعم التسجيل الصوتي هنا. افتح التطبيق عبر رابط HTTPS.");
+            return;
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? "audio/webm;codecs=opus"
+            : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              attachedAudioBase64 = reader.result;
+              attachedImageBase64 = "";
+              previewNameEl.textContent = "مقطع صوتي جاهز — اضغط إرسال";
+              previewBarEl.style.display = "flex";
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach((t) => t.stop());
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          micBtnEl.classList.add("recording");
+          micBtnEl.textContent = "⏹️ إيقاف";
+        } catch (err) {
+          alert("تعذر تشغيل المايكروفون: " + (err && err.name ? err.name : "تحقق من الأذونات ورابط HTTPS"));
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        micBtnEl.classList.remove("recording");
+        micBtnEl.textContent = "🎙️ صوت";
+      }
+    });
+
+    function clearAttachment() {
+      attachedImageBase64 = "";
+      attachedAudioBase64 = "";
+      cameraInputEl.value = "";
+      fileInputEl.value = "";
+      previewBarEl.style.display = "none";
+    }
+
+    function renderMessages(data) {
+      messagesEl.innerHTML = "";
+      if (!data) return;
+      const list = Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      let hasNewIncoming = false;
+      let hasNewUrgent = false;
+      const nextSeen = new Set();
+
+      for (const m of list) {
+        nextSeen.add(m.id);
+        if (!firstLoad && !seenIds.has(m.id) && m.clientId !== clientId) {
+          hasNewIncoming = true;
+          if (m.urgent) hasNewUrgent = true;
+        }
+        const div = document.createElement("div");
+        div.className = "msg" + (m.clientId === clientId ? " mine" : "") + (m.urgent ? " urgent" : "");
+        if (m.urgent) {
+          const badge = document.createElement("div");
+          badge.className = "urgent-badge";
+          badge.textContent = "🚨 رسالة عاجلة";
+          div.appendChild(badge);
+        }
+        const sender = document.createElement("div");
+        sender.className = "sender";
+        sender.textContent = m.sender || "مستخدم";
+        div.appendChild(sender);
+        if (m.text) {
+          const text = document.createElement("div");
+          text.textContent = m.text;
+          div.appendChild(text);
+        }
+        if (m.image) {
+          const img = document.createElement("img");
+          img.src = m.image;
+          div.appendChild(img);
+        }
+        if (m.audio) {
+          const audio = document.createElement("audio");
+          audio.controls = true;
+          audio.src = m.audio;
+          div.appendChild(audio);
+        }
+        const time = document.createElement("div");
+        time.className = "time";
+        time.textContent = m.createdAt
+          ? new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "";
+        div.appendChild(time);
+        messagesEl.appendChild(div);
+      }
+
+      seenIds = nextSeen;
+      if (hasNewIncoming) playNotifySound(hasNewUrgent);
+      firstLoad = false;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function fetchMessages() {
+      try {
+        const res = await fetch(getRoomMessagesUrl());
+        if (!res.ok) throw new Error();
+        renderMessages(await res.json());
+        if (!isStealth) {
+          stealthBtnEl.textContent = "متصل";
+          stealthBtnEl.style.background = "#15803d";
+        }
+      } catch (_) {
+        stealthBtnEl.textContent = "خطأ";
+        stealthBtnEl.style.background = "#b91c1c";
+      }
+    }
+
+    composerEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInputEl.value.trim();
+      if (!text && !attachedImageBase64 && !attachedAudioBase64) return;
+
+      const payload = {
+        sender: usernameEl.value.trim() || "مستخدم",
+        clientId,
+        room: currentRoom,
+        text,
+        image: attachedImageBase64 || "",
+        audio: attachedAudioBase64 || "",
+        urgent: isUrgentMode,
+        createdAt: Date.now()
+      };
+
+      msgInputEl.value = "";
+      isUrgentMode = false;
+      urgentBtnEl.classList.remove("active");
+      const imgBackup = attachedImageBase64;
+      const audioBackup = attachedAudioBase64;
+      clearAttachment();
+
+      try {
+        const res = await fetch(getRoomMessagesUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        await fetchMessages();
+      } catch (_) {
+        msgInputEl.value = text;
+        attachedImageBase64 = imgBackup;
+        attachedAudioBase64 = audioBackup;
+        alert("تعذر الإرسال، تحقق من الإنترنت.");
+      }
+    });
+
+    applyStealthUI();
+    renderRooms();
+    fetchMessages();
+    fetchStories();
+    fetchMarket();
+    syncPresence();
+    setInterval(() => {
+      fetchMessages();
+      fetchStories();
+      if (marketPanelEl.classList.contains("active")) fetchMarket();
+      syncPresence();
+    }, 3000);
+  </script>
+</body>
+</html>
