@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "majdaldhyfanymajd-glitch.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "majdaldhyfanymajd-glitch.github",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "تطبيق دردشة وسوق عنان",
+  "id": "anan-app"
+}
