@@ -3,8 +3,8 @@
   "short_name": "عنان",
   "description": "دردشة وسوق عنان",
   "id": "/anan-app/",
-  "start_url": "/anan-app/",
-  "scope": "/anan-app/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "dir": "rtl",
@@ -13,14 +13,16 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "1798311581780.png",
+      "src": "./1798311581780.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "1798311485089.png",
+      "src": "./1798311485089.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
