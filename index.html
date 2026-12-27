@@ -1177,3 +1177,30 @@
 </script>
 </body>
 </html>
+<div id="anan-phone-gate" style="position:fixed;inset:0;z-index:99999;background:#8b0d3a;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;">
+  <div style="background:#fff;color:#222;width:100%;max-width:360px;border-radius:16px;padding:24px;text-align:center;">
+    <h2 style="margin:0 0 8px;color:#8b0d3a;">عنان</h2>
+    <p style="margin:0 0 16px;font-size:14px;">أدخل رقم جوالك للدخول إلى حسابك</p>
+    <input id="anan-phone-input" type="tel" placeholder="+967 77x xxx xxx" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin-bottom:12px;text-align:left;direction:ltr;" />
+    <button id="anan-phone-btn" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#8b0d3a;color:#fff;font-size:16px;cursor:pointer;">تأكيد الدخول</button>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = "anan_phone_user";
+  var gate = document.getElementById("anan-phone-gate");
+  var input = document.getElementById("anan-phone-input");
+  var btn = document.getElementById("anan-phone-btn");
+  if (!gate || !btn || !input) return;
+
+  var saved = localStorage.getItem(KEY);
+  if (saved) { gate.style.display = "none"; return; }
+
+  btn.addEventListener("click", function () {
+    var phone = input.value.trim();
+    if (phone.length < 7) { alert("أدخل رقم جوال صحيح"); return; }
+    localStorage.setItem(KEY, phone);
+    gate.style.display = "none";
+  });
+})();
+</script>
