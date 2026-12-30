@@ -21,7 +21,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -40,8 +40,8 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
     h1 { margin: 0 0 6px; font-size: 24px; }
-    .sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
-    label { display: block; font-size: 13px; margin: 10px 0 6px; color: #cbd5e1; }
+    .sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    label { display: block; margin: 10px 0 6px; font-size: 13px; color: var(--muted); }
     input, select, button {
       width: 100%;
       padding: 11px 12px;
@@ -75,63 +75,72 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .status.ok { border-color: var(--ok); color: #bbf7d0; }
-    .status.err { border-color: var(--err); color: #fecaca; }
+    .status.ok { border-color: var(--ok); }
+    .status.err { border-color: var(--err); }
     .app-panel {
       display: none;
       margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .tabs button { margin: 0; padding: 8px 6px; font-size: 12px; background: #0f172a; border: 1px solid var(--border); }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tabs button { margin: 0; padding: 9px 6px; font-size: 13px; background: #0f172a; border: 1px solid var(--border); }
     .tabs button.active { background: var(--accent); border-color: var(--accent); }
-    .card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 13px; }
+    .card {
+      margin-top: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
     .note { margin-top: 12px; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <main class="box">
     <h1>عنان</h1>
-    <p class="sub">الدردشة والورش والشحن والصوت — أطفئ VPN مؤقتًا عند اختبار إرسال كود التحقق.</p>
+    <p class="sub">الدخول بالبريد الإلكتروني (OTP) مع حفظ رقم الجوال</p>
 
     <div id="auth-panel">
-      <label for="country">رمز الدولة والرقم (بدون أصفار البداية)</label>
+      <label for="email">البريد الإلكتروني لاستقبال رمز التحقق</label>
+      <input id="email" type="email" placeholder="name@example.com" autocomplete="email" />
+
+      <label for="country">رقم الجوال (اختياري للملف الشخصي)</label>
       <div class="row">
         <select id="country">
-          <option value="+967">اليمن (+967)</option>
-          <option value="+966">السعودية (+966)</option>
-          <option value="+971">الإمارات (+971)</option>
-          <option value="+20">مصر (+20)</option>
-          <option value="+968">عمان (+968)</option>
-          <option value="+974">قطر (+974)</option>
+          <option value="+967">+967 (اليمن)</option>
+          <option value="+966">+966 (السعودية)</option>
+          <option value="+971">+971 (الإمارات)</option>
+          <option value="+20">+20 (مصر)</option>
+          <option value="+968">+968 (عُمان)</option>
+          <option value="+974">+974 (قطر)</option>
         </select>
-        <input id="phone" type="tel" inputmode="tel" placeholder="77xxxxxxx" autocomplete="tel" />
+        <input id="phone" type="tel" placeholder="77xxxxxxx" autocomplete="tel" />
       </div>
 
-      <button id="send-otp-btn" type="button">إرسال كود التحقق</button>
+      <button id="send-otp-btn" type="button">إرسال رمز التحقق</button>
 
       <div id="otp-step" style="display:none;">
         <label for="otp-code">رمز التحقق (OTP)</label>
-        <input id="otp-code" type="text" inputmode="numeric" placeholder="123456" autocomplete="one-time-code" />
+        <input id="otp-code" type="text" inputmode="numeric" placeholder="أدخل الرمز المرسل إلى بريدك" />
         <button id="verify-otp-btn" type="button">تأكيد الدخول</button>
       </div>
     </div>
 
-    <div id="status" class="status">جاهز للاختبار.</div>
+    <div id="status" class="status">جاهز لتسجيل الدخول.</div>
 
     <section id="app-panel" class="app-panel">
       <div class="tabs">
-        <button type="button" class="tab active" data-tab="chat">الدردشة</button>
-        <button type="button" class="tab" data-tab="workshop">الورشة</button>
-        <button type="button" class="tab" data-tab="shipping">الشحن</button>
-        <button type="button" class="tab" data-tab="audio">الصوت</button>
+        <button type="button" class="tab-btn active" data-tab="chat">الدردشة</button>
+        <button type="button" class="tab-btn" data-tab="workshop">السوق</button>
+        <button type="button" class="tab-btn" data-tab="shipping">الشحن</button>
+        <button type="button" class="tab-btn" data-tab="audio">الصوت</button>
       </div>
-      <div id="tab-content" class="card">مرحبًا بك في عنان.</div>
+      <div id="tab-content" class="card">الدردشة: جاهز لربط جدول الرسائل.</div>
       <button id="logout-btn" class="secondary" type="button">تسجيل الخروج</button>
     </section>
 
-    <p class="note">ملاحظة: إذا استمر رفض الإرسال حتى بدون VPN، فالمشكلة من إعدادات Phone/SMS Provider داخل Supabase.</p>
+    <p class="note">ملاحظة: تأكد من مطابقة SUPABASE_URL وANON_KEY لمشروع تطبيق anan.</p>
   </main>
 
   <script>
@@ -139,19 +148,22 @@
       if (!("serviceWorker" in navigator)) return;
       window.addEventListener("load", async () => {
         try {
-          await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+          await navigator.serviceWorker.register("./sw.js");
         } catch (_) {
           const swCode = "self.addEventListener('fetch', () => {});";
-          const blobUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
-          navigator.serviceWorker.register(blobUrl, { scope: "./" }).catch(() => {});
+          const blob = new Blob([swCode], { type: "application/javascript" });
+          const blobUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(blobUrl).catch(() => {});
         }
       });
     })();
 
-    const SUPABASE_URL = "https://hmizimyjqxusbrypnbr.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Qwmhh3eKG_TNXiUCqGkg2w_Mvhb2uOC";
+    // ضع رابط ومفتاح مشروع "تطبيق anan" من Supabase هنا (بدون مسافات)
+    const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
     const statusEl = document.getElementById("status");
+    const emailEl = document.getElementById("email");
     const phoneEl = document.getElementById("phone");
     const countryEl = document.getElementById("country");
     const otpStepEl = document.getElementById("otp-step");
@@ -163,21 +175,28 @@
     const verifyBtn = document.getElementById("verify-otp-btn");
     const logoutBtn = document.getElementById("logout-btn");
 
-    const client = window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    const client = window.supabase && window.supabase.createClient
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    let currentPhone = "";
+    let currentEmail = "";
 
-    function setStatus(text, type) {
+    function setStatus(text, type = "") {
       statusEl.textContent = text;
-      statusEl.className = "status" + (type ? " " + type : "");
+      statusEl.className = type ? `status ${type}` : "status";
     }
 
     function normalizePhone() {
       const code = countryEl.value;
-      const raw = (phoneEl.value || "").replace(/\D+/g, "").replace(/^0+/, "");
+      const raw = (phoneEl.value || "").replace(/\D/g, "").replace(/^0+/, "");
       return raw ? code + raw : "";
+    }
+
+    function showLoggedIn(user) {
+      authPanelEl.style.display = "none";
+      appPanelEl.style.display = "block";
+      const savedPhone = user?.user_metadata?.phone || normalizePhone();
+      setStatus(`تم تسجيل الدخول: ${user?.email || currentEmail}${savedPhone ? ` | الرقم: ${savedPhone}` : ""}`, "ok");
     }
 
     sendBtn.addEventListener("click", async () => {
@@ -185,47 +204,59 @@
         setStatus("تعذر تحميل مكتبة Supabase من الشبكة.", "err");
         return;
       }
+      const email = (emailEl.value || "").trim();
+      if (!email || !email.includes("@")) {
+        setStatus("أدخل بريداً إلكترونياً صحيحاً أولاً.", "err");
+        return;
+      }
+
+      currentEmail = email;
       const phone = normalizePhone();
-      if (phone.length < 9) {
-        setStatus("أدخل رقمًا صحيحًا بدون أصفار البداية.", "err");
-        return;
-      }
-      currentPhone = phone;
       sendBtn.disabled = true;
-      setStatus("جاري إرسال كود التحقق إلى " + phone + " ...");
+      setStatus(`جاري إرسال رمز التحقق إلى ${email}...`);
 
-      const { error } = await client.auth.signInWithOtp({ phone });
+      const { error } = await client.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: true,
+          data: phone ? { phone } : undefined
+        }
+      });
+
       sendBtn.disabled = false;
-
       if (error) {
-        setStatus("تعذر إرسال الكود / اعتراض من الخدمة:\n" + error.message, "err");
+        setStatus(`تعذر إرسال الكود / اعتراض من الخدمة:\n${error.message}`, "err");
         return;
       }
+
       otpStepEl.style.display = "block";
-      setStatus("تم إرسال الكود بنجاح. أدخل الرمز لتأكيد الدخول.", "ok");
+      setStatus("تم إرسال الرمز. تحقق من البريد الوارد أو الرسائل المزعجة ثم أدخل الرمز.", "ok");
     });
 
     verifyBtn.addEventListener("click", async () => {
-      const token = (otpCodeEl.value || "").trim();
-      if (!client || !currentPhone || !token) {
-        setStatus("أدخل رمز التحقق أولًا.", "err");
+      if (!client || !currentEmail) {
+        setStatus("أرسل رمز التحقق أولاً.", "err");
         return;
       }
+      const token = (otpCodeEl.value || "").trim();
+      if (!token) {
+        setStatus("أدخل رمز التحقق أولاً.", "err");
+        return;
+      }
+
       verifyBtn.disabled = true;
       const { data, error } = await client.auth.verifyOtp({
-        phone: currentPhone,
+        email: currentEmail,
         token,
-        type: "sms"
+        type: "email"
       });
       verifyBtn.disabled = false;
 
       if (error) {
-        setStatus("فشل التحقق:\n" + error.message, "err");
+        setStatus(`فشل التحقق:\n${error.message}`, "err");
         return;
       }
-      authPanelEl.style.display = "none";
-      appPanelEl.style.display = "block";
-      setStatus("تم تسجيل الدخول: " + (data?.user?.phone || currentPhone), "ok");
+      showLoggedIn(data?.user);
     });
 
     logoutBtn.addEventListener("click", async () => {
@@ -238,19 +269,25 @@
     });
 
     const tabMessages = {
-      chat: "قسم الدردشة: جاهز لربط جدول messages في Supabase.",
-      workshop: "قسم الورشة: متابعة المشاريع والمخارط والطلبات.",
-      shipping: "قسم الشحن: تتبع الشحنات والبيانات اللوجستية.",
-      audio: "قسم الصوت: الغرف والملاحظات الصوتية."
+      chat: "الدردشة: جاهز لربط جدول الرسائل.",
+      workshop: "السوق: عرض المنتجات والمخارط والطلبات.",
+      shipping: "الشحن: تتبع الشحنات والبيانات اللوجستية.",
+      audio: "الصوت: الغرف والملاحظات الصوتية."
     };
 
-    document.querySelectorAll(".tab").forEach((btn) => {
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         tabContentEl.textContent = tabMessages[btn.dataset.tab] || "";
       });
     });
+
+    (async function restoreSession() {
+      if (!client) return;
+      const { data } = await client.auth.getSession();
+      if (data?.session?.user) showLoggedIn(data.session.user);
+    })();
   </script>
 </body>
 </html>
